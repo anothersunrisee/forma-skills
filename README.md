@@ -34,8 +34,8 @@ Banyak orang mengira skill dokumen hanya merapikan margin dan warna. Padahal, ma
 
 | Slash Command | Skill | Fokus & Kemampuan Utama |
 |---|---|---|
-| `/forma-docx` | [`forma-docx`](skills/forma-docx/SKILL.md) | **Clone Template `.docx` Exact** (`clone_docx.py`), Mode UNY (`4-4-3-3`), Mode Umum, **Flowchart 300-DPI** (`render_flowchart.py`), rumus & ekspor **LaTeX `.tex`** (`build_latex.py`), bingkai screenshot, tabel DXA `cantSplit` + `tblHeader`, & validator OOXML. |
-| `/forma-pptx` | [`forma-pptx`](skills/forma-pptx/SKILL.md) | *Light Studio Minimalist* `.pptx`, disiplin 1 pesan per slide (maks 3-4 bullet ringkas), adaptasi template `.pptx`/`.potx` (`inspect_template.py`), native charts, *smart-crop* foto, animasi COM opsional, `slide_text.py`, & grid `thumbnail.py`. |
+| `/forma-docx` | [`forma-docx`](skills/forma-docx/SKILL.md) | **Clone Template `.docx` Exact** (`clone_docx.py`), Mode UNY (`4-4-3-3`), Mode Umum, **Flowchart ISO 5807 300-DPI** (`render_flowchart.py`), rumus & ekspor **LaTeX `.tex`** (`build_latex.py`), bingkai screenshot, tabel DXA `cantSplit` + `tblHeader`, & validator OOXML. |
+| `/forma-pptx` | [`forma-pptx`](skills/forma-pptx/SKILL.md) | *Light Studio Minimalist* `.pptx`, disiplin 1 pesan per slide (maks 3-4 bullet ringkas), adaptasi template `.pptx`/`.potx` (`inspect_template.py`), **Transisi (`fade`/`push`/`wipe`/`morph`) & Animasi Bertahap OOXML Lintas OS** (`apply_animations.py`), native charts, *smart-crop*, `slide_text.py`, & `thumbnail.py`. |
 | `/forma-xlsx` | [`forma-xlsx`](skills/forma-xlsx/SKILL.md) | Workbook analitik *Parameter Box -> Tabel Formula -> Blok Asumsi*, 100% rumus aktif (`=SUM`, `=AVERAGE`, `=IF`), adaptasi `.xlsx` referensi, & `audit_xlsx.py`. |
 | `/forma-audit` | [`forma-audit`](skills/forma-audit/SKILL.md) | Gerbang Konfirmasi Wajib (Style + Data), *Zero-Fabrication*, pelabelan bukti (`[FACT]`/`[OBSERVATION]`/`[VERIFY]`), alur lengkap `humanizer-indonesia` (`metrik.py` + Uji Kalke 5b), & rigor akademik. |
 
@@ -123,9 +123,9 @@ pip install -r skills/forma-xlsx/requirements.txt
 
 ---
 
-## 📐 Flowchart 300-DPI & LaTeX Support
+## 📐 Flowchart ISO 5807 300-DPI & LaTeX Support
 
-Tidak lagi bergantung pada Mermaid mentah yang sering meluber: blok ````flowchart` JSON dirender langsung oleh `render_flowchart.py` menjadi **diagram vektor-raster 300 DPI** lengkap dengan percabangan *Split Row* dan *Decision Loop* (`Tidak -> Revisi`), dan bisa diekspor ke **DOCX** maupun **LaTeX `.tex`** (`build_latex.py`).
+Tidak lagi bergantung pada Mermaid mentah yang sering meluber atau sekadar kotak seragam: blok ````flowchart` JSON dirender langsung oleh `render_flowchart.py` (2x *supersampled* ke 300 DPI) dengan **simbol flowchart standar ISO 5807** — kapsul **Terminator**, jajaran genjang **Input/Output**, persegi panjang **Process**, belah ketupat **Decision** lengkap dengan *loop* `Tidak -> Revisi`, gelombang **Document**, silinder **Database**, dan **Subprocess** — serta mendukung ekspor ke **DOCX** maupun **LaTeX `.tex`** (`build_latex.py`).
 
 <div align="center">
 <img src="docs/assets/flowchart-showcase.png" alt="300 DPI Flowchart Showcase" width="92%"/>

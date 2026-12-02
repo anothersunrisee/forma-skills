@@ -21,3 +21,11 @@ Prinsip visual yang diterapkan oleh `scripts/build_pptx_from_spec.py`:
 | `berry-cream` | `#6D2E46` | `#F7E8EE` | `#9A3412` | `#FFEDD5` | Humaniora, Desain, Presentasi Eksekutif |
 
 User juga dapat mengirimkan palet `custom` via field `theme` di `deck_spec.json`.
+
+## 3. Standar Motion: Transisi & Animasi (Anti-Slop)
+
+1. **Transisi Slide Profesional (OOXML Lintas OS):** Gunakan preset halus `fade`, `push`, `wipe`, `split`, `cover`, atau `morph` (durasi `0.35-0.55` detik). Hindari transisi norak seperti *Curtains*, *Origami*, *Checkerboard*, atau *Vortex*.
+2. **Staged Reveal Terkendali:**
+   - **Step 0 (`afterEffect`):** Kicker pill & judul slide masuk otomatis saat slide dibuka tanpa perlu klik ekstra.
+   - **Step 1+ (`clickEffect` + `withEffect`):** Kartu, grafik, atau tabel muncul bertahap per kelompok argumen pembicara (`FLOAT` = Ascend 420 ms, `FADE` = 350 ms, `WIPE` = 380 ms, `ZOOM` = 380 ms).
+   - Dilarang memakai animasi *Bounce*, *Swivel*, atau *Spin* yang mengganggu pembacaan.

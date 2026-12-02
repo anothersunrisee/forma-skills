@@ -27,6 +27,12 @@ from pptx.oxml import parse_xml
 from pptx.oxml.ns import nsdecls
 from pptx.util import Inches, Pt
 
+try:
+    from apply_animations import apply_slide_animations_ooxml, apply_slide_transition_ooxml
+except ImportError:
+    apply_slide_animations_ooxml = None
+    apply_slide_transition_ooxml = None
+
 PALETTES = {
     "ocean-slate": {
         "primary": "1F4E8C",
@@ -77,7 +83,7 @@ C_WARN_SOFT = RGBColor(0xFB, 0xEE, 0xDD)
 C_BAD = RGBColor(0xA1, 0x2F, 0x2F)
 C_BAD_SOFT = RGBColor(0xFB, 0xE6, 0xE6)
 
-_ANIM = {"enabled": False, "step": None, "delay": 0, "kind": "FLOAT", "seq": 0}
+_ANIM = {"enabled": False, "step": None, "delay": 0, "kind": "FLOAT", "seq": 0, "default_kind": None}
 
 
 def hex_rgb(hex_str: str) -> RGBColor:
@@ -88,7 +94,7 @@ def hex_rgb(hex_str: str) -> RGBColor:
 def set_anim(step: int | None = None, delay_ms: int = 0, kind: str = "FLOAT") -> None:
     _ANIM["step"] = step
     _ANIM["delay"] = delay_ms
-    _ANIM["kind"] = kind
+    _ANIM["kind"] = (_ANIM["default_kind"] or kind).upper()
 
 
 def tag_shape(sh):
@@ -351,7 +357,12 @@ def resolve_asset(raw: str, spec_dir: Path) -> Path:
     return p if p.is_absolute() else (spec_dir / p).resolve()
 
 
-def build_deck(spec_path: Path, out_path: Path) -> None:
+def build_deck(
+    spec_path: Path,
+    out_path: Path,
+    transition_override: str | None = None,
+    animate_override: bool | None = None,
+) -> None:
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
     spec_dir = spec_path.parent
     cache_dir = out_path.parent / ".tmp_pptx_cache"
@@ -372,7 +383,15 @@ def build_deck(spec_path: Path, out_path: Path) -> None:
     font_head = spec.get("head_font", "Calibri")
     font_body = spec.get("body_font", "Calibri")
     footer_left = spec.get("footer_left", spec.get("title", ""))
-    _ANIM["enabled"] = bool(spec.get("animate", False))
+
+    deck_animate = bool(spec.get("animate", True)) if animate_override is None else animate_override
+    deck_transition = transition_override or spec.get("transition", "fade" if deck_animate else "none")
+    deck_tr_dir = spec.get("transition_dir", "l")
+    deck_tr_dur = float(spec.get("transition_duration", 0.45))
+    deck_anim_style = spec.get("animation_style")
+
+    _ANIM["seq"] = 0
+    _ANIM["step"] = None
 
     bg_hero = generate_ambient_bg(cache_dir / "bg_hero.jpg", pal["glow1"], pal["glow2"], hero=True)
     bg_light = generate_ambient_bg(cache_dir / "bg_light.jpg", pal["glow1"], pal["glow2"], hero=False)
@@ -384,10 +403,24 @@ def build_deck(spec_path: Path, out_path: Path) -> None:
 
     slides_spec = spec.get("slides", [])
     total_slides = len(slides_spec)
+    slide_motion_cfgs: list[dict] = []
 
     for s_idx, s in enumerate(slides_spec, 1):
         slide = prs.slides.add_slide(blank_layout)
         stype = s.get("type", "two_column")
+        s_animate = bool(s.get("animate", deck_animate)) if animate_override is None else animate_override
+        _ANIM["enabled"] = s_animate
+        _ANIM["default_kind"] = s.get("animation_style", deck_anim_style)
+        _ANIM["step"] = None
+        slide_motion_cfgs.append(
+            {
+                "transition": s.get("transition", deck_transition),
+                "dir": s.get("transition_dir", deck_tr_dir),
+                "duration": float(s.get("transition_duration", deck_tr_dur)),
+                "animate": s_animate,
+                "anim_style": s.get("animation_style", deck_anim_style),
+            }
+        )
         notes_txt = s.get("notes", "")
         if notes_txt:
             slide.notes_slide.notes_text_frame.text = notes_txt
@@ -549,7 +582,7 @@ def build_deck(spec_path: Path, out_path: Path) -> None:
                 "line": XL_CHART_TYPE.LINE_MARKERS,
             }
             xl_type = kind_map.get(chart_spec.get("kind", "column"), XL_CHART_TYPE.COLUMN_CLUSTERED)
-            chart_frame = slide.shapes.add_chart(xl_type, Inches(0.85), Inches(top_y + 0.22), Inches(6.95), Inches(ch_h - 0.42), cdata)
+            chart_frame = tag_shape(slide.shapes.add_chart(xl_type, Inches(0.85), Inches(top_y + 0.22), Inches(6.95), Inches(ch_h - 0.42), cdata))
             chart = chart_frame.chart
             chart.has_legend = len(chart_spec.get("series", [])) > 1
             if chart_spec.get("title"):
@@ -614,12 +647,14 @@ def build_deck(spec_path: Path, out_path: Path) -> None:
                 cw = (12.03 - gap) / 2.0
                 pic_h = bh - (1.25 if s.get("bullets") else 0.0)
                 for i, img_item in enumerate(images):
+                    set_anim(i + 1, 0, "FLOAT")
                     cx = 0.65 + i * (cw + gap)
                     add_card(slide, cx, top_y, cw, pic_h, fill=C_WHITE, border=C_LINE, radius=0.05)
                     add_fitted_pic(slide, resolve_asset(img_item["path"], spec_dir), cx + 0.18, top_y + 0.16, cw - 0.36, pic_h - 0.62, cache_dir)
                     if img_item.get("caption"):
                         add_tb(slide, cx + 0.18, top_y + pic_h - 0.40, cw - 0.36, 0.30, img_item["caption"], size=10.5, color=C_INK3, italic=True, align=PP_ALIGN.CENTER, font_name=font_body)
                 if s.get("bullets"):
+                    set_anim(len(images) + 1, 0, "FLOAT")
                     add_card(slide, 0.65, top_y + pic_h + 0.18, 12.03, 1.05, fill=C_SUNKEN, border=C_LINE_SOFT, radius=0.06)
                     add_bullets(slide, 0.90, top_y + pic_h + 0.28, 11.5, 0.88, s["bullets"], font_name=font_body, size=12.5, space_after=3)
 
@@ -630,7 +665,8 @@ def build_deck(spec_path: Path, out_path: Path) -> None:
             n_cols = max(1, len(headers))
             avail_h = 6.65 - top_y - (0.95 if s.get("takeaway") else 0.0)
             row_h = min(0.55, avail_h / max(1, n_rows))
-            tbl_shape = slide.shapes.add_table(n_rows, n_cols, Inches(0.65), Inches(top_y), Inches(12.03), Inches(row_h * n_rows))
+            set_anim(1, 0, "FLOAT")
+            tbl_shape = tag_shape(slide.shapes.add_table(n_rows, n_cols, Inches(0.65), Inches(top_y), Inches(12.03), Inches(row_h * n_rows)))
             tbl = tbl_shape.table
             col_w = Inches(12.03 / n_cols)
             for c_i in range(n_cols):
@@ -654,6 +690,7 @@ def build_deck(spec_path: Path, out_path: Path) -> None:
                     run.font.color.rgb = C_WHITE if is_hdr else C_INK
 
             if s.get("takeaway"):
+                set_anim(2, 0, "FLOAT")
                 ty = top_y + row_h * n_rows + 0.22
                 add_card(slide, 0.65, ty, 12.03, 0.72, fill=hex_rgb(pal["primary_soft"]), border=C_LINE_SOFT, radius=0.06)
                 add_tb(slide, 0.90, ty + 0.14, 11.5, 0.44, s["takeaway"], size=13, color=hex_rgb(pal["primary"]), bold=True, font_name=font_body, valign=MSO_ANCHOR.MIDDLE)
@@ -671,17 +708,45 @@ def build_deck(spec_path: Path, out_path: Path) -> None:
             cta_lines = "\n".join(str(x) for x in s.get("cta_lines", ["Terima kasih atas perhatiannya."]))
             add_tb(slide, 8.88, top_y + 0.92, 3.50, 3.45, cta_lines, size=13.5, color=C_WHITE, font_name=font_body, line_spacing=1.35)
 
+    tr_applied = 0
+    anim_applied = 0
+    for slide, mcfg in zip(prs.slides, slide_motion_cfgs):
+        if apply_slide_transition_ooxml is not None and mcfg["transition"] != "none":
+            if apply_slide_transition_ooxml(slide, kind=mcfg["transition"], direction=mcfg["dir"], duration_s=mcfg["duration"]):
+                tr_applied += 1
+        if apply_slide_animations_ooxml is not None and mcfg["animate"]:
+            anim_applied += apply_slide_animations_ooxml(slide, override_kind=mcfg["anim_style"])
+
     out_path.parent.mkdir(parents=True, exist_ok=True)
     prs.save(out_path)
-    print(f"[OK] PPTX generated: {out_path} ({total_slides} slides, {out_path.stat().st_size / 1024:.1f} KB)")
+    print(
+        f"[OK] PPTX generated: {out_path} ({total_slides} slides, "
+        f"{tr_applied} transitions, {anim_applied} staged animations, "
+        f"{out_path.stat().st_size / 1024:.1f} KB)"
+    )
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build Light Studio Minimalist PPTX from JSON spec")
     parser.add_argument("--spec", required=True, help="Path to deck_spec.json")
     parser.add_argument("--output", required=True, help="Output .pptx file path")
+    parser.add_argument(
+        "--transition",
+        default=None,
+        choices=["fade", "push", "wipe", "cover", "pull", "split", "cut", "morph", "none"],
+        help="Override global slide transition preset",
+    )
+    anim_grp = parser.add_mutually_exclusive_group()
+    anim_grp.add_argument("--animate", dest="animate", action="store_true", help="Enable staged entrance animations")
+    anim_grp.add_argument("--no-animate", dest="animate", action="store_false", help="Disable staged entrance animations")
+    parser.set_defaults(animate=None)
     args = parser.parse_args()
-    build_deck(Path(args.spec).resolve(), Path(args.output).resolve())
+    build_deck(
+        Path(args.spec).resolve(),
+        Path(args.output).resolve(),
+        transition_override=args.transition,
+        animate_override=args.animate,
+    )
 
 
 if __name__ == "__main__":

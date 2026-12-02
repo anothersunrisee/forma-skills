@@ -25,14 +25,17 @@ Sebelum menyusun draf final atau menjalankan builder, agent **WAJIB** memindai f
 ## Langkah 2: Susun Naskah, Persamaan LaTeX, & Flowchart 300-DPI
 
 - **Prosa:** Terapkan penuh alur `forma-audit` (nol em-dash, aktifkan kalimat, Uji Kalke 5b, kalibrasi klaim ilmiah).
-- **Flowchart Rapi (Publication-Grade, Bukan Mermaid Mentah):** Untuk bagan alur penelitian, kerangka pikir, atau ADDIE dengan loop keputusan, gunakan blok ````flowchart` JSON (otomatis dirender 300 DPI oleh `render_flowchart.py`):
+- **Flowchart Rapi ISO 5807 (300-DPI, Bukan Mermaid Mentah):** Gunakan blok ````flowchart` JSON (otomatis dirender 2x supersampled 300 DPI oleh `render_flowchart.py`) dengan simbol standar **`terminator`** (kapsul Mulai/Selesai), **`io`** (jajaran genjang Input/Output), **`process`** (persegi panjang Proses), **`decision`** (belah ketupat dengan loop `Tidak -> Revisi`), **`document`** (gelombang Dokumen), **`database`** (silinder), **`subprocess`**, dan **`split_row`**:
   ```json
   {
     "title": "PROSEDUR PENGEMBANGAN",
     "nodes": [
-      {"id": "1", "type": "split_row", "left": {"title": "DAS SOLLEN", "body": ["Standar kurikulum"], "tone": "blue"}, "right": {"title": "DAS SEIN", "body": ["Temuan audit lokal"], "tone": "red"}},
-      {"id": "2", "type": "single", "title": "FASE DESIGN & DEV", "body": ["Implementasi purwarupa dan instrumen"], "tone": "purple"},
-      {"id": "3", "type": "decision", "title": "GERBANG VALIDASI", "question": "Apakah Aiken's V >= 0,78?", "loop_to": "2", "fail_label": "Tidak / Revisi", "pass_label": "Ya / Lanjut"}
+      {"id": "0", "shape": "terminator", "title": "MULAI", "tone": "slate"},
+      {"id": "1", "type": "split_row", "left": {"shape": "io", "title": "DAS SOLLEN", "body": ["Standar kurikulum"], "tone": "blue"}, "right": {"shape": "io", "title": "DAS SEIN", "body": ["Temuan audit lokal"], "tone": "red"}},
+      {"id": "2", "shape": "process", "title": "FASE DESIGN & DEV", "body": ["Implementasi purwarupa dan instrumen"], "tone": "purple"},
+      {"id": "3", "type": "decision", "title": "VALIDASI?", "question": "Apakah Aiken's V >= 0,78?", "loop_to": "2", "fail_label": "Tidak / Revisi", "pass_label": "Ya / Lanjut"},
+      {"id": "4", "shape": "document", "title": "LAPORAN FINAL (.DOCX)", "tone": "teal"},
+      {"id": "5", "shape": "terminator", "title": "SELESAI", "tone": "green"}
     ]
   }
   ```
