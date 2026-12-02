@@ -457,23 +457,38 @@ def compute_col_widths(rows, col_count: int, content_w_cm: float) -> list[float]
     if col_count <= 1:
         return [content_w_cm]
     max_lens = [4] * col_count
-    for r in rows[:20]:
+    max_words = [2] * col_count
+    for r in rows[:25]:
         cells = r.find_all(["th", "td"])
         for idx, c in enumerate(cells):
             if idx < col_count:
-                max_lens[idx] = max(max_lens[idx], min(len(c.get_text(" ", strip=True)), 42))
-    # Give compact first column ("No") fixed slim width when small
+                txt = c.get_text(" ", strip=True)
+                max_lens[idx] = max(max_lens[idx], min(len(txt), 42))
+                for tok in txt.split():
+                    max_words[idx] = max(max_words[idx], min(len(tok), 16))
+
     first_texts = [r.find_all(["th", "td"])[0].get_text(strip=True) for r in rows if r.find_all(["th", "td"])]
-    if first_texts and max(len(t) for t in first_texts) <= 4 and col_count >= 3:
-        no_w = 1.0
-        rem = content_w_cm - no_w
-        rest_weights = [max(4, l) for l in max_lens[1:]]
-        tot_w = sum(rest_weights) or 1
-        widths = [no_w] + [round(rem * w / tot_w, 2) for w in rest_weights]
-    else:
-        tot_w = sum(max_lens) or 1
-        widths = [round(content_w_cm * w / tot_w, 2) for w in max_lens]
-    # Normalize exact sum
+    has_compact_no = bool(first_texts and max(len(t) for t in first_texts) <= 4 and col_count >= 3)
+
+    min_floors = []
+    for idx in range(col_count):
+        if idx == 0 and has_compact_no:
+            min_floors.append(1.0)
+        elif col_count <= 6:
+            min_floors.append(round(max(1.85, min(3.0, max_words[idx] * 0.23 + 0.55)), 2))
+        else:
+            min_floors.append(1.1)
+
+    if sum(min_floors) >= content_w_cm:
+        scale = content_w_cm / sum(min_floors)
+        widths = [round(w * scale, 2) for w in min_floors]
+        widths[-1] = round(content_w_cm - sum(widths[:-1]), 2)
+        return widths
+
+    rem_cm = content_w_cm - sum(min_floors)
+    extra_weights = [0.0 if (idx == 0 and has_compact_no) else float(max(1, max_lens[idx] - 6)) for idx in range(col_count)]
+    tot_extra = sum(extra_weights) or 1.0
+    widths = [round(min_floors[idx] + rem_cm * (extra_weights[idx] / tot_extra), 2) for idx in range(col_count)]
     widths[-1] = round(content_w_cm - sum(widths[:-1]), 2)
     return widths
 
@@ -821,6 +836,8 @@ def build_docx_from_markdown(
                     cell_p.paragraph_format.line_spacing = 1.15
                     cell_p.paragraph_format.space_before = Pt(1.5)
                     cell_p.paragraph_format.space_after = Pt(1.5)
+                    if is_header:
+                        cell_p.paragraph_format.keep_with_next = True
 
                     cell_txt = c.get_text(strip=True)
                     is_short_center = is_header or (col_idx == 0 and len(cell_txt) <= 5)
