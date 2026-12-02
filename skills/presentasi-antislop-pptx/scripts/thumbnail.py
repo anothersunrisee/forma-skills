@@ -1,4 +1,5 @@
-"""Create a labeled thumbnail contact sheet of slides via LibreOffice + pdftoppm.
+"""Create a labeled thumbnail contact sheet of slides via LibreOffice + pdftoppm,
+with automatic Windows Microsoft PowerPoint COM fallback when LibreOffice is absent.
 
 Usage:
     python thumbnail.py deck.pptx --out slide_grid.jpg
@@ -15,25 +16,49 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 
+def _render_via_powerpoint_com(pptx_path: Path, tmp_dir: Path) -> list[Path]:
+    try:
+        import win32com.client
+    except ImportError:
+        return []
+    try:
+        ppt = win32com.client.Dispatch("PowerPoint.Application")
+        pres = ppt.Presentations.Open(str(pptx_path.resolve()), WithWindow=False)
+        try:
+            pres.Export(str(tmp_dir), "JPG", 960, 540)
+        finally:
+            pres.Close()
+        imgs = sorted(
+            tmp_dir.glob("*.JPG"),
+            key=lambda p: int("".join(ch for ch in p.stem if ch.isdigit()) or "0"),
+        )
+        return imgs
+    except Exception:
+        return []
+
+
 def make_grid(pptx_path: Path, out_path: Path, cols: int = 3) -> None:
     soffice = shutil.which("soffice") or shutil.which("libreoffice")
     pdftoppm = shutil.which("pdftoppm")
-    if not soffice or not pdftoppm:
-        print(
-            "[INFO] Visual grid skipped: 'soffice' (LibreOffice) and/or 'pdftoppm' (Poppler) not found in PATH.",
-            file=sys.stderr,
-        )
-        return
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
-        subprocess.run([soffice, "--headless", "--convert-to", "pdf", "--outdir", str(tmp_dir), str(pptx_path)], check=True)
-        pdf_file = tmp_dir / f"{pptx_path.stem}.pdf"
-        subprocess.run([pdftoppm, "-jpeg", "-r", "120", str(pdf_file), str(tmp_dir / "slide")], check=True)
+        imgs: list[Path] = []
 
-        imgs = sorted(tmp_dir.glob("slide-*.jpg"))
+        if soffice and pdftoppm:
+            subprocess.run([soffice, "--headless", "--convert-to", "pdf", "--outdir", str(tmp_dir), str(pptx_path)], check=True)
+            pdf_file = tmp_dir / f"{pptx_path.stem}.pdf"
+            subprocess.run([pdftoppm, "-jpeg", "-r", "120", str(pdf_file), str(tmp_dir / "slide")], check=True)
+            imgs = sorted(tmp_dir.glob("slide-*.jpg"))
+        elif sys.platform == "win32":
+            imgs = _render_via_powerpoint_com(pptx_path, tmp_dir)
+
         if not imgs:
-            raise RuntimeError("No slide images rendered by pdftoppm")
+            print(
+                "[INFO] Visual grid skipped: neither LibreOffice+pdftoppm nor Windows PowerPoint COM was available.",
+                file=sys.stderr,
+            )
+            return
 
         tw, th, pad = 480, 270, 18
         rows = (len(imgs) + cols - 1) // cols

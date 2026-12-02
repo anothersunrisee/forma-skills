@@ -15,7 +15,7 @@ import openpyxl
 
 ERROR_TOKENS = ("#REF!", "#DIV/0!", "#VALUE!", "#NAME?", "#N/A", "#NUM!")
 PLACEHOLDER_RE = re.compile(r"\b(?:TODO|FIXME|lorem|ipsum)\b|\bx{3,}\b|\[insert\b", re.I)
-SUMMARY_LABEL_RE = re.compile(r"\b(?:total|rerata|rata-rata|average|jumlah|selisih|grand total)\b", re.I)
+SUMMARY_LABEL_RE = re.compile(r"^\s*(?:total|rerata|rata-rata|average|jumlah|selisih|grand total)\b", re.I)
 
 
 def audit_workbook(xlsx_path: Path) -> int:
@@ -30,8 +30,10 @@ def audit_workbook(xlsx_path: Path) -> int:
 
     for ws in wb.worksheets:
         for row in ws.iter_rows():
-            row_has_summary_label = any(
-                isinstance(c.value, str) and SUMMARY_LABEL_RE.search(c.value) for c in row
+            col_b = str(row[1].value or "") if len(row) > 1 else ""
+            is_param_row = bool(re.match(r"^(?:P\d+|Plafon|Target|Param)\b", col_b, re.I))
+            row_has_summary_label = (not is_param_row) and any(
+                isinstance(c.value, str) and SUMMARY_LABEL_RE.search(c.value) for c in row[:4]
             )
             for cell in row:
                 val = cell.value
