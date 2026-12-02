@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Zero-dependency NPX installer for fajarahnf-skills.
+ * Zero-dependency NPX installer for forma-skills.
  * Supports:
- *   npx github:anothersunrisee/fajarahnf-skills
- *   npx github:anothersunrisee/fajarahnf-skills --local
- *   npx github:anothersunrisee/fajarahnf-skills --skill laporan-praktik-docx
- *   npx github:anothersunrisee/fajarahnf-skills --list
+ *   npx github:anothersunrisee/forma-skills
+ *   npx github:anothersunrisee/forma-skills --local
+ *   npx github:anothersunrisee/forma-skills --skill forma-docx
+ *   npx github:anothersunrisee/forma-skills --list
  */
 
 const fs = require("fs");
@@ -40,11 +40,11 @@ function copyDirRecursive(src, dest) {
 
 function printHelp(skills) {
   console.log(`
-fajarahnf-skills — Anti-Slop & Evidence-Verified Document Skills Suite
+forma-skills — Anti-Slop & Evidence-Verified Document Skills Suite
 
 Usage:
-  npx github:anothersunrisee/fajarahnf-skills [options]
-  npx skills add anothersunrisee/fajarahnf-skills
+  npx skills add anothersunrisee/forma-skills
+  npx github:anothersunrisee/forma-skills [options]
 
 Options:
   --list               List available skills in this package
@@ -120,7 +120,7 @@ function main() {
     }
   }
 
-  console.log("\nDone! Restart or refresh your AI coding agent to load the updated skills.");
+  console.log("\nDone! Call /forma-docx, /forma-pptx, /forma-xlsx, or /forma-audit in your AI coding agent.");
 }
 
 main();

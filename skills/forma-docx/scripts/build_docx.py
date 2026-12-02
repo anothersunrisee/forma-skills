@@ -192,9 +192,11 @@ def configure_styles(doc: docx.Document, style_cfg: dict) -> None:
 
 def setup_page_layout(doc: docx.Document, style_cfg: dict, footer_cfg: dict, cover_enabled: bool) -> float:
     l_cm, t_cm, r_cm, b_cm = style_cfg["margins_cm"]
+    pw_cm = float(style_cfg.get("page_width_cm", 21.0))
+    ph_cm = float(style_cfg.get("page_height_cm", 29.7))
     section = doc.sections[0]
-    section.page_width = Cm(21.0)
-    section.page_height = Cm(29.7)
+    section.page_width = Cm(pw_cm)
+    section.page_height = Cm(ph_cm)
     section.left_margin = Cm(l_cm)
     section.top_margin = Cm(t_cm)
     section.right_margin = Cm(r_cm)
@@ -227,7 +229,7 @@ def setup_page_layout(doc: docx.Document, style_cfg: dict, footer_cfg: dict, cov
         el.set(qn("w:fldCharType"), fld_type)
         r_pg._r.append(el)
 
-    return 21.0 - l_cm - r_cm
+    return pw_cm - l_cm - r_cm
 
 
 def set_table_borders(table, color: str = "B8C0CC", sz: str = "4", val: str = "single") -> None:
@@ -614,6 +616,20 @@ def preprocess_mermaid(md_text: str, cache_dir: Path, enable_mermaid: bool) -> t
     return "\n".join(out_lines), mermaid_map
 
 
+def resolve_style_cfg(preset_name: str, config: dict) -> dict:
+    base = dict(PRESETS["hybrid-navy" if preset_name == "custom" else preset_name])
+    custom = config.get("custom_style", {})
+    if isinstance(custom, dict):
+        for k, v in custom.items():
+            if k == "h1_align" and isinstance(v, str):
+                base[k] = WD_ALIGN_PARAGRAPH.CENTER if v.upper() == "CENTER" else WD_ALIGN_PARAGRAPH.LEFT
+            else:
+                base[k] = v
+    if "frame_images" in config:
+        base["frame_images"] = bool(config["frame_images"])
+    return base
+
+
 def build_docx_from_markdown(
     md_path: Path,
     docx_path: Path,
@@ -622,9 +638,7 @@ def build_docx_from_markdown(
     no_cover: bool,
     enable_mermaid: bool,
 ) -> None:
-    style_cfg = dict(PRESETS[preset_name])
-    if "frame_images" in config:
-        style_cfg["frame_images"] = bool(config["frame_images"])
+    style_cfg = resolve_style_cfg(preset_name, config)
 
     cover_cfg = dict(config.get("cover", {}))
     cover_enabled = False if no_cover else bool(cover_cfg.get("enabled", True))
@@ -897,7 +911,7 @@ def main() -> None:
     parser.add_argument("--input", required=True, help="Input Markdown file")
     parser.add_argument("--output", required=True, help="Output .docx file")
     parser.add_argument("--config", default=None, help="Optional JSON config for cover & preset")
-    parser.add_argument("--preset", default=None, choices=sorted(PRESETS), help="Override formatting preset")
+    parser.add_argument("--preset", default=None, choices=sorted(list(PRESETS) + ["custom"]), help="Override formatting preset")
     parser.add_argument("--no-cover", action="store_true", help="Disable separate cover page")
     parser.add_argument("--no-mermaid", action="store_true", help="Skip Kroki Mermaid rendering")
     args = parser.parse_args()
@@ -907,8 +921,8 @@ def main() -> None:
         cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
 
     preset = args.preset or cfg.get("preset", "hybrid-navy")
-    if preset not in PRESETS:
-        raise ValueError(f"Unknown preset '{preset}'. Choose from: {', '.join(PRESETS)}")
+    if preset not in PRESETS and preset != "custom":
+        raise ValueError(f"Unknown preset '{preset}'. Choose from: {', '.join(PRESETS)}, custom")
 
     build_docx_from_markdown(
         md_path=Path(args.input).resolve(),

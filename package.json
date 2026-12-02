@@ -1,13 +1,14 @@
 {
-  "name": "fajarahnf-skills",
-  "version": "1.0.0",
-  "description": "Anti-slop, evidence-verified Agent Skills suite for Academic/Practicum DOCX reports, Light Studio PPTX decks, and Formula-First XLSX workbooks.",
+  "name": "forma-skills",
+  "version": "1.1.0",
+  "description": "Anti-slop, evidence-verified Agent Skills suite (/forma-docx, /forma-pptx, /forma-xlsx, /forma-audit) with Mode UNY, Mode Umum, and Bring-Your-Own-Template learning.",
   "bin": {
-    "fajarahnf-skills": "bin/cli.js"
+    "forma-skills": "bin/cli.js"
   },
   "files": [
     "bin/",
     "skills/",
+    "docs/",
     "README.md",
     "LICENSE"
   ],
@@ -19,13 +20,14 @@
     "docx",
     "pptx",
     "xlsx",
-    "anti-slop"
+    "anti-slop",
+    "forma-skills"
   ],
   "author": "Fajar Ahnaf Mahardika",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/anothersunrisee/fajarahnf-skills.git"
+    "url": "https://github.com/anothersunrisee/forma-skills.git"
   },
   "engines": {
     "node": ">=18.0.0"
