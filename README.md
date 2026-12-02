@@ -80,9 +80,36 @@ pip install -r skills/forma-xlsx/requirements.txt
 
 ## 🔍 Before vs After
 
-<div align="center">
-<img src="docs/assets/before-after-real.jpg" alt="Real Before vs After Comparison" width="100%"/>
-</div>
+<table>
+  <thead>
+    <tr>
+      <th width="50%">❌ Before (Tanpa Skill — Output AI Mentah)</th>
+      <th width="50%">✅ After (Dengan <code>forma-skills</code>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center">
+        <img src="docs/assets/before-docx.png" alt="Before DOCX" width="100%"/>
+        <br/><sub><b>DOCX Before:</b> Heading palsu, bullet <code>□</code>, <em>em-dash</em>, angka tebakan tanpa sumber, lebar kolom acak, dan markdown bocor.</sub>
+      </td>
+      <td align="center">
+        <img src="docs/assets/after-docx.png" alt="After DOCX" width="100%"/>
+        <br/><sub><b>DOCX After:</b> Tabel Navy DXA anti-pecah, lolos <code>metrik.py</code> 9/9, margin &amp; daftar berjenjang presisi, serta data terverifikasi.</sub>
+      </td>
+    </tr>
+    <tr>
+      <td align="center">
+        <img src="docs/assets/before-pptx.jpg" alt="Before PPTX" width="100%"/>
+        <br/><sub><b>PPTX Before:</b> Latar krem default, <em>edge-stripe</em> &amp; garis bawah judul AI-slop, dinding teks sesak tanpa bukti visual.</sub>
+      </td>
+      <td align="center">
+        <img src="docs/assets/after-pptx.jpg" alt="After PPTX" width="100%"/>
+        <br/><sub><b>PPTX After:</b> <em>Light Studio Minimalist</em> bersih, 1 pesan inti per slide, grafik native, dan poin berbasis bukti nyata.</sub>
+      </td>
+    </tr>
+  </tbody>
+</table>
 
 ### Perbandingan Detail: Sebelum vs Sesudah Pakai `forma-skills`
 
