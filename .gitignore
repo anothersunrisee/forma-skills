@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.tmp_*/
+.tmp_docx_cache/
+.tmp_pptx_cache/
+.tmp_mermaid/
+.tmp_docx_images/
+node_modules/
+_smoke_out/
+plan.md
+.DS_Store
+Thumbs.db

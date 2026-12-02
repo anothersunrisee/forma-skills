@@ -1,0 +1,33 @@
+{
+  "name": "fajarahnf-skills",
+  "version": "1.0.0",
+  "description": "Anti-slop, evidence-verified Agent Skills suite for Academic/Practicum DOCX reports, Light Studio PPTX decks, and Formula-First XLSX workbooks.",
+  "bin": {
+    "fajarahnf-skills": "bin/cli.js"
+  },
+  "files": [
+    "bin/",
+    "skills/",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "agent-skills",
+    "antigravity",
+    "claude-code",
+    "cursor",
+    "docx",
+    "pptx",
+    "xlsx",
+    "anti-slop"
+  ],
+  "author": "Fajar Ahnaf Mahardika",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/anothersunrisee/fajarahnf-skills.git"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

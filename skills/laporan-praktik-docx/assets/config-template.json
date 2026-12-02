@@ -1,0 +1,28 @@
+{
+  "preset": "hybrid-navy",
+  "frame_images": true,
+  "cover": {
+    "enabled": true,
+    "title": "LAPORAN PRAKTIKUM",
+    "subtitle": "Judul Topik / Studi Kasus Praktikum",
+    "course": "Nama Mata Kuliah (Kode MK)",
+    "lecturer": "Dosen Pengampu: Nama Dosen, Gelar",
+    "logo_path": "",
+    "logo_width_cm": 5.0,
+    "authors_label": "Disusun Oleh:",
+    "authors": [
+      ["Nama", "Nama Lengkap Mahasiswa"],
+      ["NIM", "Nomor Induk Mahasiswa"]
+    ],
+    "institution_lines": [
+      "DEPARTEMEN / PROGRAM STUDI",
+      "FAKULTAS",
+      "UNIVERSITAS",
+      "2026"
+    ]
+  },
+  "footer": {
+    "prefix": "Halaman ",
+    "show_on_cover": false
+  }
+}
