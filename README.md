@@ -7,53 +7,45 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981.svg?style=flat-square)](LICENSE)
 [![Agent Skills Spec](https://img.shields.io/badge/Standard-Agent%20Skills-1F4E8C.svg?style=flat-square)](https://agentskills.io)
 [![Zero Fabrication](https://img.shields.io/badge/Data%20Policy-Zero%20Fabrication-0F766E.svg?style=flat-square)](#-alur-confirm-first--evidence-first)
-[![Anti-Slop Verified](https://img.shields.io/badge/Anti--Slop-metrik.py%209%2F9-2563EB.svg?style=flat-square)](#-before-vs-after)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg?style=flat-square&logo=python&logoColor=white)](skills/forma-docx/requirements.txt)
-[![Node 18+](https://img.shields.io/badge/Node-18%2B-339933.svg?style=flat-square&logo=nodedotjs&logoColor=white)](package.json)
+[![Humanizer ID](https://img.shields.io/badge/Humanizer%20ID-metrik.py%209%2F9-2563EB.svg?style=flat-square)](#-before-vs-after)
+[![LaTeX & Flowchart](https://img.shields.io/badge/Engine-LaTeX%20%2B%20300DPI%20Flowchart-7C3AED.svg?style=flat-square)](#-flowchart-300-dpi--latex-support)
 
-**Stop AI document slop. Build evidence-accurate DOCX reports, Light Studio PPTX decks, and formula-first XLSX workbooks — tailored to your exact template.**
+**Bukan sekadar pemoles tampilan. `forma-skills` memastikan isi laporan, presentasi, dan spreadsheet Anda akurat terhadap data lapangan, patuh pada kaidah penulisan akademik/ilmiah, dan sesuai template asli Anda.**
 
-[Install via NPX](#-cara-install-1-baris) • [4 Slash Skills](#-paket-skill-forma-) • [3 Mode Gaya & BYOT](#-3-mode-gaya-uny-umum--template-user) • [Visual Showcase](#-showcase-hasil-nyata) • [Before vs After](#-before-vs-after)
+[Install via NPX](#-cara-install-1-baris) • [Mode Clone Template](#-mode-clone-exact--mode-global) • [Before vs After](#-before-vs-after) • [Flowchart & LaTeX](#-flowchart-300-dpi--latex-support) • [Showcase Nyata](#-showcase-hasil-nyata)
 
 </div>
 
 ---
 
-## Mengapa `forma-skills`?
+## Mengapa `forma-skills` Berbeda?
 
-Sebagian besar AI coding agent menghasilkan dokumen yang terlihat rapi sekilas, tetapi rapuh saat diperiksa dosen, klien, atau penguji:
+Banyak orang mengira skill dokumen hanya merapikan margin dan warna. Padahal, masalah terberat dokumen buatan AI ada pada **isi dan keakuratan**:
+1. **Halusinasi & Fabrikasi Data:** AI sering mengarang angka pengujian, kutipan, atau nama tokoh ketika konteks proyek belum lengkap.
+2. **Penulisan AI-Slop & Tidak Sesuai Kaidah:** Bahasa kaku penuh *em-dash* (`—`), kalimat terjemahan (*kalke*), klaim melebih-lebihkan bukti (*overclaiming*), dan struktur paragraf tidak koheren.
+3. **PPTX Sesak & Tanpa Alur:** Slide dipenuhi dinding teks 10 pt, garis aksen dekoratif di bawah judul, tanpa bukti visual, dan melenceng dari isi materi/laporan.
+4. **DOCX & Template Berantakan:** Heading palsu (teks bold biasa), bullet berubah kotak (`□`), tabel terpotong di tengah halaman, dan mengabaikan kop surat/template kampus atau kantor user.
 
-- **Halusinasi Data:** Mengarang angka pengujian, kutipan, atau nama tokoh ketika konteks lokal belum lengkap.
-- **Menebak Gaya Diam-Diam:** Langsung membuat file tanpa mengonfirmasi layout, preset margin/font, atau kelengkapan bukti ke user.
-- **AI-Slop Prosa & Visual:** Penuh *em-dash* (`—`), kalimat klise (*"Di era digital..."*), nominalisasi kaku (*"melakukan pengukuran"*), garis bawah aksen pada judul slide, serta angka total Excel yang di-hardcode.
-- **Cacat OOXML:** Tabel terpotong di tengah halaman, bullet berubah menjadi kotak (`□`), diagram kepanjangan hingga terdistorsi, atau kesalahan XML.
-
-**`forma-skills`** memaksa agent bekerja disiplin dengan **Pre-Flight Confirmation Gate** dan **skrip pembangun + auditor deterministik** di Python.
+`forma-skills` menggabungkan kekuatan **`humanizer-indonesia`** (uji metrik + uji kalke + kalibrasi suara), **`academic-paper` & `nature-writing`** (rantai klaim-bukti, modalitas ilmiah, LaTeX), serta **skrip generator OOXML deterministik** dengan **Gerbang Konfirmasi Wajib ke User** sebelum satu file pun dibangun.
 
 ---
 
 ## 📦 Paket Skill (`forma-*`)
 
-Install sekali, lalu panggil langsung di **Antigravity, Claude Code, Cursor, atau Codex** memakai slash command yang singkat:
-
-| Slash Command | Skill | Kegunaan Utama | Skrip & QA Otomatis |
-|---|---|---|---|
-| `/forma-docx` | [`forma-docx`](skills/forma-docx/SKILL.md) | Laporan Praktikum, Modul, & Naskah Akademik `.docx` | `build_docx.py`, `inspect_template.py`, `render_mermaid.py`, `split_tall_diagrams.py`, `compress_docx_images.py`, `validate_ooxml.py` |
-| `/forma-pptx` | [`forma-pptx`](skills/forma-pptx/SKILL.md) | Deck Presentasi *Light Studio Minimalist* `.pptx` | `build_pptx_from_spec.py`, `inspect_template.py`, `apply_animations.py`, `slide_text.py`, `thumbnail.py` |
-| `/forma-xlsx` | [`forma-xlsx`](skills/forma-xlsx/SKILL.md) | Workbook Analitik *Formula-First* `.xlsx` | `build_xlsx_from_spec.py`, `inspect_template.py`, `audit_xlsx.py` |
-| `/forma-audit` | [`forma-audit`](skills/forma-audit/SKILL.md) | Gerbang Konfirmasi Style/Data & Anti-Slop ID/EN | `metrik.py` (9 metrik gaya + 11 kaidah EYD/wacana Bahasa Indonesia) |
+| Slash Command | Skill | Fokus & Kemampuan Utama |
+|---|---|---|
+| `/forma-docx` | [`forma-docx`](skills/forma-docx/SKILL.md) | **Clone Template `.docx` Exact** (`clone_docx.py`), Mode UNY (`4-4-3-3`), Mode Umum, **Flowchart 300-DPI** (`render_flowchart.py`), rumus & ekspor **LaTeX `.tex`** (`build_latex.py`), bingkai screenshot, tabel DXA `cantSplit` + `tblHeader`, & validator OOXML. |
+| `/forma-pptx` | [`forma-pptx`](skills/forma-pptx/SKILL.md) | *Light Studio Minimalist* `.pptx`, disiplin 1 pesan per slide (maks 3-4 bullet ringkas), adaptasi template `.pptx`/`.potx` (`inspect_template.py`), native charts, *smart-crop* foto, animasi COM opsional, `slide_text.py`, & grid `thumbnail.py`. |
+| `/forma-xlsx` | [`forma-xlsx`](skills/forma-xlsx/SKILL.md) | Workbook analitik *Parameter Box -> Tabel Formula -> Blok Asumsi*, 100% rumus aktif (`=SUM`, `=AVERAGE`, `=IF`), adaptasi `.xlsx` referensi, & `audit_xlsx.py`. |
+| `/forma-audit` | [`forma-audit`](skills/forma-audit/SKILL.md) | Gerbang Konfirmasi Wajib (Style + Data), *Zero-Fabrication*, pelabelan bukti (`[FACT]`/`[OBSERVATION]`/`[VERIFY]`), alur lengkap `humanizer-indonesia` (`metrik.py` + Uji Kalke 5b), & rigor akademik. |
 
 ---
 
 ## ⚡ Cara Install (1 Baris)
 
-### Opsi 1 — Lewat Vercel Skills CLI (`npx skills`) — Direkomendasikan
+### Opsi 1 — Vercel Skills CLI (`npx skills`) — Direkomendasikan
 ```bash
-# Install seluruh 4 skill secara global ke IDE pilihanmu
 npx skills add anothersunrisee/forma-skills -g -y
-
-# Atau install skill spesifik saja
-npx skills add anothersunrisee/forma-skills@forma-docx -g -y
 ```
 
 ### Opsi 2 — Langsung via `npx` dari GitHub
@@ -61,7 +53,7 @@ npx skills add anothersunrisee/forma-skills@forma-docx -g -y
 # Install global ke ~/.agents/skills/ (dan ~/.gemini/config/skills/ bila ada)
 npx github:anothersunrisee/forma-skills
 
-# Install lokal di proyek aktif (./.agents/skills/)
+# Install lokal ke folder proyek aktif (./.agents/skills/)
 npx github:anothersunrisee/forma-skills --local
 ```
 
@@ -71,64 +63,60 @@ pip install -r skills/forma-docx/requirements.txt
 pip install -r skills/forma-pptx/requirements.txt
 pip install -r skills/forma-xlsx/requirements.txt
 ```
-*(Opsional)* Untuk Visual QA grid slide (`thumbnail.py`): pasang **LibreOffice + Poppler**, atau gunakan **Microsoft PowerPoint** di Windows (otomatis terdeteksi sebagai *fallback*).
 
 ---
 
-## 🎨 3 Mode Gaya: UNY, Umum, & Template User (BYOT)
+## 🧬 Mode Clone Exact & Mode Global
 
-Skill ini dirancang **global** agar bisa dipakai mahasiswa UNY, mahasiswa kampus lain, maupun profesional:
+`forma-skills` bisa dipakai oleh siapa saja (UNY, kampus lain, peneliti, maupun tim korporat):
 
-| Mode | Kapan Dipakai | Yang Dilakukan Agent |
+| Mode | Cara Kerja | Kapan Dipakai |
 |---|---|---|
-| **1. Mode UNY** (`academic-uny` / `hybrid-navy`) | Laporan praktikum, jobsheet, & proposal/skripsi standar UNY | Kertas A4 margin `4-4-3-3 cm`, `Times New Roman 12 pt`, Cover resmi + Logo, daftar pustaka APA *hanging indent*, dan bingkai screenshot (`hybrid-navy`). |
-| **2. Mode Umum** (`modern-clean` / *Light Studio*) | Laporan proyek, dokumentasi kerja, & pitch deck universal | Margin `2.5 cm`, `Calibri`, dan palet *Light Studio* (`ocean-slate`, `emerald-gold`, `charcoal-minimal`, `berry-cream`). |
-| **3. Mode Template User / BYOT** (`custom`) | Kamu punya template `.docx`, `.pptx`, atau `.xlsx` dari kampus/kantor sendiri | Agent menjalankan `inspect_template.py` pada file milikmu untuk mengekstrak font, margin, warna tema, warna header tabel, dan struktur bab ke JSON, lalu mengonfirmasinya sebelum build! |
+| **1. Mode Clone Template (`.docx`)** | User menyiapkan file `.docx` acuan. Agent menjalankan `clone_docx.py --analyze`, **meminta konfirmasi user** soal cover/kop surat/heading yang dipertahankan, lalu menyuntikkan naskah baru ke dalam kloningan `.docx` asli (`--keep-cover`). | Anda punya template skripsi/laporan resmi kampus atau kop surat kantor yang tidak boleh meleset 1 milimeter pun. |
+| **2. Mode UNY (`academic-uny` / `hybrid-navy`)** | A4 margin `4-4-3-3 cm`, `Times New Roman 12 pt`, Cover + Logo, APA *hanging indent*, dan tabel Navy + bingkai bukti (`hybrid-navy`). | Laporan praktikum, jobsheet, atau proposal UNY. |
+| **3. Mode Umum & BYOT (`modern-clean` / `inspect_template.py`)** | Preset modern bersih (`Calibri`, margin `2.5 cm`, palet *Light Studio*), atau ekstrak otomatis gaya dari `.docx`/`.pptx`/`.xlsx` referensi Anda. | Laporan kerja, presentasi produk, & riset umum. |
 
 ---
 
 ## 🔍 Before vs After
 
 <div align="center">
-<img src="docs/assets/before-after.svg" alt="Before vs After Comparison" width="100%"/>
+<img src="docs/assets/before-after-real.jpg" alt="Real Before vs After Comparison" width="100%"/>
+</div>
+
+### Perbandingan Detail: Sebelum vs Sesudah Pakai `forma-skills`
+
+| Aspek | ❌ Before (AI Mentah Tanpa Skill) | ✅ After (Dengan `forma-skills`) |
+|---|---|---|
+| **Struktur & Heading DOCX** | Memakai teks bold biasa sehingga Navigation Pane & Daftar Isi kosong; margin & spasi acak; bullet berubah jadi kotak `□`. | Memakai `Heading 1..4` asli (`outlineLvl` + `keep_with_next`), bullet Unicode solid dengan tab stop presisi, atau kloning persis template user (`clone_docx.py`). |
+| **Tabel & Gambar DOCX** | Baris tabel terpotong di tengah kalimat saat ganti halaman; diagram Mermaid mentah sering kotak sempit/buram. | `cantSplit` + `tblHeader` berulang tiap halaman, lebar kolom DXA anti-pecah kata, diagram high-DPI 300 DPI (`render_flowchart.py`), & screenshot terbingkai + `Analisis.`. |
+| **Isi & Kaidah Prosa** | Penuh *em-dash* (`—`), kalimat terjemahan kaku (*"Tulisan ini membahas..."*), angka ditebak tanpa sumber, & klaim berlebihan. | Disaring `forma-audit`: lolos 9/9 metrik `metrik.py`, bebas *kalke*, klaim terkalibrasi sesuai bukti primer (`[FACT]`/`[VERIFY]`), dan dikonfirmasi user sebelum build. |
+| **Desain & Materi PPTX** | Dinding teks sesak 40+ kata per poin, garis aksen di bawah judul, *edge-stripe* dekoratif, dan isi slide melenceng dari materi laporan. | **1 pesan inti per slide** (maks 3-4 bullet @ 12-16 kata), detail bicara masuk Speaker Notes, *Light Studio* tanpa *accent bar*, native charts, & inspeksi visual `slide_grid.jpg`. |
+| **Rumus & Spreadsheet** | Total dan status di-hardcode angka mati di Excel; rumus matematika di Word berantakan. | **100% formula aktif** diaudit `audit_xlsx.py` (`0` error `#REF!`/`#VALUE!`), serta konversi LaTeX ke simbol matematika rapi atau ekspor penuh ke `.tex`. |
+
+---
+
+## 📐 Flowchart 300-DPI & LaTeX Support
+
+Tidak lagi bergantung pada Mermaid mentah yang sering meluber: blok ````flowchart` JSON dirender langsung oleh `render_flowchart.py` menjadi **diagram vektor-raster 300 DPI** lengkap dengan percabangan *Split Row* dan *Decision Loop* (`Tidak -> Revisi`), dan bisa diekspor ke **DOCX** maupun **LaTeX `.tex`** (`build_latex.py`).
+
+<div align="center">
+<img src="docs/assets/flowchart-showcase.png" alt="300 DPI Flowchart Showcase" width="92%"/>
 </div>
 
 ---
 
 ## 🖼️ Showcase Hasil Nyata
 
-Kedua pratinjau di bawah ini **bukan mockup buatan manual**, melainkan keluaran nyata dari skrip `forma-docx` dan `forma-pptx` pada proyek praktikum:
-
-### 1. Laporan Praktikum `.docx` (Cover Resmi + Bingkai Screenshot + Tabel Navy Anti-Pecah)
 <div align="center">
 <img src="docs/assets/docx-showcase.jpg" alt="Forma DOCX Showcase" width="100%"/>
-</div>
-
-### 2. Presentasi *Light Studio Minimalist* `.pptx` (Native Chart + Smart-Crop Screenshot + Zero Accent Bar)
-<div align="center">
+<br/><br/>
 <img src="docs/assets/pptx-showcase.jpg" alt="Forma PPTX Showcase Grid" width="100%"/>
 </div>
-
----
-
-## 🛡️ Alur Confirm-First & Evidence-First
-
-```text
-[1. Scan Folder Proyek]  ──▶  [2. Konfirmasi Wajib ke User]  ──▶  [3. Build Deterministik]  ──▶  [4. QA Otomatis]
-  • Log & data primer            • Pilih Mode UNY / Umum / BYOT       • build_docx.py                • metrik.py (ID)
-  • Folder screenshot            • Kunci identitas cover/tema         • build_pptx_from_spec.py      • audit_xlsx.py
-  • Panduan / template           • Cek celah data [VERIFY]            • build_xlsx_from_spec.py      • validate_ooxml.py
-```
-
-### Contoh Prompt Siap Pakai
-- **`/forma-docx`:** *"Buatkan laporan praktikum dari folder `04_SCREENSHOTS/` dan `GUIDE.md` pakai Mode UNY `hybrid-navy`. Konfirmasi dulu style & kelengkapan datanya."*
-- **`/forma-docx` (Template Sendiri):** *"Ini template `.docx` kampusku di `assets/template.docx`. Pelajari style-nya dulu, konfirmasi hasil ekstraknya, lalu susun laporan dari `data_uji.csv`."*
-- **`/forma-pptx`:** *"Buat deck presentasi 6 slide dari `laporan.md` dan screenshot di `assets/` dengan tema `ocean-slate`. Konfirmasi kerangka slide sebelum build."*
-- **`/forma-xlsx`:** *"Rekap data pengujian di `logs.json` menjadi workbook Excel lengkap dengan parameter KKM dan rumus status kelayakan."*
 
 ---
 
 ## Lisensi & Atribusi
 
 Dirilis di bawah [MIT License](LICENSE).
-Kaidah diagnostik teks Bahasa Indonesia pada `skills/forma-audit/scripts/metrik.py` mengadaptasi karya berlisensi MIT dari `humanizer-indonesia` (Pribadi Mumpuni Adhi, 2026), dipadukan dengan standar validasi OOXML dan tata kelola bukti empiris.
+Menggabungkan standar terbuka [Agent Skills](https://agentskills.io), adaptasi diagnostik Bahasa Indonesia berlisensi MIT dari `humanizer-indonesia` (Pribadi Mumpuni Adhi, 2026), kaidah penulisan akademik/ilmiah, dan generator OOXML deterministik.

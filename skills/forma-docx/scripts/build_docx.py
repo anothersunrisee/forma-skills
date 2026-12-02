@@ -35,6 +35,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 
 from compress_docx_images import compress_image
+from render_flowchart import render_flowchart_spec
 from render_mermaid import render_mermaid_block
 from split_tall_diagrams import slice_tall_image
 
@@ -104,34 +105,42 @@ def hex_to_rgb(hex_str: str) -> RGBColor:
     return RGBColor(int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
 
 
+def _convert_math_expr(inner: str) -> str:
+    replacements = (
+        (r"\ge", "≥"), (r"\geq", "≥"), (r"\le", "≤"), (r"\leq", "≤"),
+        (r"\neq", "≠"), (r"\approx", "≈"), (r"\pm", "±"), (r"\times", "×"),
+        (r"\cdot", "·"), (r"\in", "∈"), (r"\alpha", "α"), (r"\beta", "β"),
+        (r"\gamma", "γ"), (r"\delta", "δ"), (r"\Delta", "Δ"), (r"\mu", "μ"),
+        (r"\sigma", "σ"), (r"\sum", "∑"), (r"\prod", "∏"), (r"\kappa", "κ"),
+        (r"\infty", "∞"), (r"{,}", ","),
+    )
+    for k, v in replacements:
+        inner = inner.replace(k, v)
+    inner = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1) / (\2)", inner)
+    inner = re.sub(r"\\sqrt\{([^{}]+)\}", r"√(\1)", inner)
+    inner = re.sub(r"\\text\{([^}]+)\}", r"\1", inner)
+    inner = re.sub(r"\\bar\{([^}]+)\}", r"\1̄", inner)
+    inner = re.sub(r"\\hat\{Y\}", "Ŷ", inner)
+    inner = re.sub(r"\\widehat\{([^}]+)\}", r"\1̂", inner)
+    inner = re.sub(r"\\hat\{([^}]+)\}", r"\1̂", inner)
+    inner = re.sub(r"\\mathbf\{([^}]+)\}", r"\1", inner)
+    inner = re.sub(r"([a-zA-ZŶ])_\{([^}]+)\}", r"\1_\2", inner)
+    inner = re.sub(r"\^\{2\}", "²", inner)
+    inner = re.sub(r"\^\{3\}", "³", inner)
+    inner = re.sub(r"\^\{([^}]+)\}", r"^(\1)", inner)
+    inner = re.sub(r"\\longrightarrow|\\rightarrow|\\to", " -> ", inner)
+    return inner.replace(r"\{", "{").replace(r"\}", "}")
+
+
 def clean_latex_math(text: str) -> str:
     def repl_display(match: re.Match) -> str:
-        inner = match.group(1).strip()
-        inner = re.sub(r"\\text\{([^}]+)\}", r"\1", inner)
-        inner = re.sub(r"\\widehat\{([^}]+)\}", r"\1_hat", inner)
-        inner = re.sub(r"\\hat\{([^}]+)\}", r"\1^", inner)
-        inner = re.sub(r"\\mathbf\{([^}]+)\}", r"\1", inner)
-        inner = re.sub(r"\\longrightarrow|\\rightarrow|\\to", " -> ", inner)
-        inner = inner.replace(r"\times", "×").replace(r"{,}", ",")
-        inner = inner.replace(r"\{", "{").replace(r"\}", "}")
+        inner = _convert_math_expr(match.group(1).strip())
         return f"\n<div class='eq'>{inner}</div>\n"
 
     text = re.sub(r"\$\$(.*?)\$\$", repl_display, text, flags=re.DOTALL)
 
     def repl_inline(match: re.Match) -> str:
-        inner = match.group(1).strip()
-        inner = inner.replace(r"\ge", "≥").replace(r"\geq", "≥")
-        inner = inner.replace(r"\le", "≤").replace(r"\leq", "≤")
-        inner = inner.replace(r"\times", "×")
-        inner = inner.replace(r"\alpha", "α").replace(r"\beta", "β").replace(r"\sum", "∑").replace(r"\kappa", "κ")
-        inner = inner.replace(r"{,}", ",")
-        inner = re.sub(r"\\text\{([^}]+)\}", r"\1", inner)
-        inner = re.sub(r"\\hat\{Y\}", "Ŷ", inner)
-        inner = re.sub(r"\\hat\{([^}]+)\}", r"\1̂", inner)
-        inner = re.sub(r"\\mathbf\{([^}]+)\}", r"\1", inner)
-        inner = re.sub(r"([a-zA-ZŶ])_\{([^}]+)\}", r"\1_\2", inner)
-        inner = re.sub(r"\\longrightarrow|\\rightarrow|\\to", " -> ", inner)
-        return inner
+        return _convert_math_expr(match.group(1).strip())
 
     return re.sub(r"\$([^$\n]+?)\$", repl_inline, text)
 
@@ -582,19 +591,36 @@ def add_h1_bottom_border(p, color_hex: str) -> None:
     pPr.append(pBdr)
 
 
-def preprocess_mermaid(md_text: str, cache_dir: Path, enable_mermaid: bool) -> tuple[str, dict[str, Path]]:
-    mermaid_map: dict[str, Path] = {}
-    if not enable_mermaid:
-        return md_text, mermaid_map
-
+def preprocess_visual_blocks(md_text: str, cache_dir: Path, enable_mermaid: bool) -> tuple[str, dict[str, Path]]:
+    visual_map: dict[str, Path] = {}
     lines = md_text.replace("\r\n", "\n").split("\n")
     out_lines: list[str] = []
     i = 0
     idx = 0
     while i < len(lines):
-        if lines[i].strip().startswith("```mermaid"):
+        stripped = lines[i].strip()
+        if stripped.startswith("```flowchart"):
             i += 1
             buf: list[str] = []
+            while i < len(lines) and lines[i].strip() != "```":
+                buf.append(lines[i])
+                i += 1
+            raw_json = "\n".join(buf)
+            idx += 1
+            token = f"FLOWCHART_FIG_{idx:03d}"
+            try:
+                spec = json.loads(raw_json)
+                png_path = render_flowchart_spec(spec, cache_dir / "flowcharts" / f"flow_{idx:02d}.png")
+                visual_map[token] = png_path
+                out_lines.append(f"\n![Diagram {idx}]({token})\n")
+            except Exception as exc:
+                print(f"[WARN] Flowchart diagram {idx} failed ({exc}); keeping JSON.", file=sys.stderr)
+                out_lines.append("```text")
+                out_lines.append(raw_json)
+                out_lines.append("```")
+        elif enable_mermaid and stripped.startswith("```mermaid"):
+            i += 1
+            buf = []
             while i < len(lines) and lines[i].strip() != "```":
                 buf.append(lines[i])
                 i += 1
@@ -603,7 +629,7 @@ def preprocess_mermaid(md_text: str, cache_dir: Path, enable_mermaid: bool) -> t
             token = f"MERMAID_FIG_{idx:03d}"
             try:
                 png_path = render_mermaid_block(code, cache_dir / "mermaid", name_prefix=f"fig_{idx:02d}")
-                mermaid_map[token] = png_path
+                visual_map[token] = png_path
                 out_lines.append(f"\n![Diagram {idx}]({token})\n")
             except Exception as exc:
                 print(f"[WARN] Mermaid diagram {idx} failed ({exc}); keeping code block.", file=sys.stderr)
@@ -613,7 +639,7 @@ def preprocess_mermaid(md_text: str, cache_dir: Path, enable_mermaid: bool) -> t
         else:
             out_lines.append(lines[i])
         i += 1
-    return "\n".join(out_lines), mermaid_map
+    return "\n".join(out_lines), visual_map
 
 
 def resolve_style_cfg(preset_name: str, config: dict) -> dict:
@@ -646,7 +672,7 @@ def build_docx_from_markdown(
 
     cache_dir = docx_path.parent / ".tmp_docx_cache"
     raw_md = md_path.read_text(encoding="utf-8")
-    md_with_mermaid, mermaid_map = preprocess_mermaid(raw_md, cache_dir, enable_mermaid)
+    md_with_mermaid, mermaid_map = preprocess_visual_blocks(raw_md, cache_dir, enable_mermaid)
     cleaned_md = clean_latex_math(md_with_mermaid)
 
     html = markdown.markdown(cleaned_md, extensions=["tables", "fenced_code"])
