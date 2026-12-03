@@ -17,7 +17,7 @@ Sebelum menyusun draf final atau menjalankan builder, agent **WAJIB** memindai f
      python scripts/clone_docx.py --template path/ke/referensi.docx --analyze
      ```
      Tampilkan ringkasan cover, margin, font, header/footer, serta daftar heading hasil deteksi kepada user untuk dikonfirmasi (termasuk apakah Cover asli dipertahankan `--keep-cover` beserta teks penggantinya).
-   - **B. Mode UNY (`academic-uny` / `hybrid-navy`):** Kertas A4 margin `4-4-3-3 cm`, `Times New Roman 12 pt`, Cover + Logo, APA hanging indent, tabel Navy `#1F4E79`, dan bingkai screenshot.
+   - **B. Mode UNY (`academic-uny` / `hybrid-navy`):** Kertas A4 margin `4-4-3-3 cm`, `Times New Roman 12 pt`, Cover + Logo UNY bawaan (`assets/logo_uny.png` otomatis terpasang pada `academic-uny` tanpa perlu unduh ulang), APA hanging indent, tabel Navy `#1F4E79`, dan bingkai screenshot.
    - **C. Mode Umum (`modern-clean`):** Margin `2.5 cm`, `Calibri 11 pt`, tata letak laporan kerja/proyek modern.
    - **D. Mode LaTeX (`.tex`):** Gunakan `scripts/build_latex.py` untuk manuskrip jurnal/skripsi berbasis LaTeX (`booktabs`, `amsmath`, figure 300 DPI).
 2. **Audit Bukti & Kaidah (`forma-audit`):** Konfirmasikan berkas sumber primer (`.csv`/`.xlsx`/log/screenshot), celah `[VERIFY]`, dan kepatuhan kaidah penulisan akademik (`humanizer-indonesia` + `academic-paper`).

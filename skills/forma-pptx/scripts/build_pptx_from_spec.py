@@ -442,8 +442,15 @@ def build_deck(
                 font_face=font_body,
                 font_size=11,
             )
-            if s.get("logo_path"):
-                lp = resolve_asset(s["logo_path"], spec_dir)
+            raw_logo = s.get("logo_path")
+            if str(raw_logo or "").strip().lower() in ("uny", "auto") or (
+                raw_logo is None and str(spec.get("mode", "")).strip().lower() in ("uny", "academic-uny")
+            ):
+                lp = Path(__file__).resolve().parent.parent / "assets" / "logo_uny.png"
+                if lp.exists():
+                    add_fitted_pic(slide, lp, 11.4, 0.72, 1.25, 1.25, cache_dir)
+            elif raw_logo and str(raw_logo).strip().lower() not in ("none", "false"):
+                lp = resolve_asset(str(raw_logo), spec_dir)
                 add_fitted_pic(slide, lp, 11.4, 0.72, 1.25, 1.25, cache_dir)
 
             add_tb(slide, 0.85, 1.65, 10.6, 1.9, str(s.get("title", "")).rstrip("."), size=38, color=C_INK, bold=True, font_name=font_head, line_spacing=1.12)

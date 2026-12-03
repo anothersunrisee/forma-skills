@@ -668,6 +668,13 @@ def build_docx_from_markdown(
 
     cover_cfg = dict(config.get("cover", {}))
     cover_enabled = False if no_cover else bool(cover_cfg.get("enabled", True))
+    raw_logo = str(cover_cfg.get("logo_path", "")).strip()
+    if raw_logo.lower() in ("none", "false"):
+        cover_cfg["logo_path"] = ""
+    elif (not raw_logo and preset_name == "academic-uny") or raw_logo.lower() in ("auto", "uny"):
+        bundled_uny = Path(__file__).resolve().parent.parent / "assets" / "logo_uny.png"
+        if bundled_uny.exists():
+            cover_cfg["logo_path"] = str(bundled_uny)
     footer_cfg = dict(config.get("footer", {}))
 
     cache_dir = docx_path.parent / ".tmp_docx_cache"
