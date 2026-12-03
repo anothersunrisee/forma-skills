@@ -8,8 +8,11 @@
   "files": [
     "bin/",
     "skills/",
+    "!**/__pycache__/**",
+    "!**/*.pyc",
     "docs/",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "keywords": [
